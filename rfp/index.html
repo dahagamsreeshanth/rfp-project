@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content Suggestion - Premium Experience</title>
+
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Phosphor Icons (Sleek modern icons) -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Ambient background glow elements -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Toast notifications container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Create Post Modal -->
+  <div id="createPostModal" class="modal-overlay hidden">
+    <div class="modal glass-panel">
+      <div class="modal-header">
+        <h3><i class="ph ph-pencil-simple-line"></i> Create a Post</h3>
+        <button class="icon-btn" onclick="closeCreatePost()">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      <textarea id="newPostContent" class="modal-textarea" placeholder="What's on your mind?"
+        maxlength="280"></textarea>
+      <div class="modal-meta">
+        <div>
+          <label class="modal-label">Tags (comma-separated)</label>
+          <input id="newPostTags" class="modal-input" placeholder="e.g. AI, Technology, Design" />
+        </div>
+        <span id="charCount" class="char-count">0 / 280</span>
+      </div>
+      <button class="primary-btn" onclick="submitPost()">
+        <i class="ph ph-paper-plane-tilt"></i> Publish
+      </button>
+    </div>
+  </div>
+
+  <!-- Comment Modal -->
+  <div id="commentModal" class="modal-overlay hidden">
+    <div class="modal glass-panel">
+      <div class="modal-header">
+        <h3><i class="ph ph-chat-circle-dots"></i> Comments</h3>
+        <button class="icon-btn" onclick="closeCommentModal()">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      <div id="commentsList" class="comments-list"></div>
+      <div class="comment-input-row">
+        <input id="commentInput" class="modal-input" placeholder="Write a comment..." />
+        <button class="primary-btn comment-submit-btn" onclick="submitComment()">
+          <i class="ph ph-paper-plane-tilt"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Navbar / Header -->
+    <header class="glass-panel">
+      <div class="header-content">
+        <div class="logo">
+          <i class="ph-fill ph-planet"></i>
+          <h1>Content Suggestion</h1>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-bar">
+          <i class="ph ph-magnifying-glass"></i>
+          <input id="searchInput" type="text" placeholder="Search posts, tags, people..." oninput="handleSearch()" />
+          <kbd class="kbd-hint">Ctrl+K</kbd>
+        </div>
+
+        <div class="header-actions">
+          <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">
+            <i class="ph ph-moon"></i>
+          </button>
+          <button class="icon-btn" onclick="openCreatePost()" title="New post">
+            <i class="ph ph-plus"></i>
+          </button>
+          <button class="icon-btn notification-btn" title="Notifications">
+            <i class="ph ph-bell"></i>
+            <span class="notification-badge">3</span>
+          </button>
+          <button class="icon-btn" title="Messages">
+            <i class="ph ph-envelope-simple"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+
+      <!-- Left Sidebar: Profile -->
+      <aside class="sidebar left-sidebar">
+        <div class="glass-panel sticky-panel">
+          <div class="section-title">
+            <i class="ph ph-user-circle"></i>
+            <h3>Your Profile</h3>
+          </div>
+          <div id="userProfile" class="profile-card"></div>
+
+          <!-- Quick Stats -->
+          <div class="divider"></div>
+          <div class="section-title">
+            <i class="ph ph-bookmark-simple"></i>
+            <h3>Bookmarks</h3>
+          </div>
+          <div id="bookmarksList" class="bookmarks-list">
+            <p class="subtitle" style="text-align:center;">No bookmarks yet.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Feed -->
+      <main class="feed-section">
+        <header class="feed-header glass-panel">
+          <div class="feed-header-left">
+            <h2>
+              <i class="ph-fill ph-sparkle"></i> Your Feed
+            </h2>
+            <!-- Feed Filter Tabs -->
+            <div class="feed-tabs">
+              <button class="tab active" data-filter="all" onclick="setFeedFilter('all')">All</button>
+              <button class="tab" data-filter="relevant" onclick="setFeedFilter('relevant')">For You</button>
+              <button class="tab" data-filter="trending" onclick="setFeedFilter('trending')">Trending</button>
+              <button class="tab" data-filter="bookmarked" onclick="setFeedFilter('bookmarked')">Saved</button>
+            </div>
+          </div>
+          <div id="loading" class="spinner hidden">
+            <i class="ph ph-spinner-gap"></i> Filtering...
+          </div>
+        </header>
+
+        <div id="feed" class="feed-container">
+          <!-- Feed items injected via JS -->
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Interests & Suggestions -->
+      <aside class="sidebar right-sidebar">
+        <div class="glass-panel sticky-panel">
+          <div class="section-title">
+            <i class="ph ph-faders"></i>
+            <h3>Refine Engine</h3>
+          </div>
+          <p class="subtitle">Select topics to personalize your feed.</p>
+          <div id="interests" class="interests-container"></div>
+
+          <button class="primary-btn pulse-btn" onclick="refreshEngine()">
+            <i class="ph ph-arrows-clockwise"></i> Refresh Feed
+          </button>
+
+          <div class="divider"></div>
+
+          <!-- Trending Tags -->
+          <div class="trending-section">
+            <div class="section-title">
+              <i class="ph ph-trend-up"></i>
+              <h3>Trending Now</h3>
+            </div>
+            <div id="trendingTags" class="trending-tags"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="suggested-section">
+            <div class="section-title">
+              <i class="ph ph-users"></i>
+              <h3>Suggested Creators</h3>
+            </div>
+            <div id="suggestedUsers" class="suggested-users-container"></div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
